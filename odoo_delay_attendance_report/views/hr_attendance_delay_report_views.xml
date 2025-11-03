@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree (List) View for the Delay Report -->
+    <record id="view_hr_attendance_delay_report_tree" model="ir.ui.view">
+        <field name="name">hr.attendance.delay.report.tree</field>
+        <field name="model">hr.attendance.delay.report</field>
+        <field name="arch" type="xml">
+            <tree string="Delay Attendance Report" create="false" edit="false" delete="false">
+                <field name="check_in_date"/>
+                <field name="employee_id"/>
+                <field name="scheduled_start_time" widget="float_time"/>
+                <field name="actual_check_in" widget="datetime"/>
+                <field name="delay_minutes"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Search View for Filtering -->
+    <record id="view_hr_attendance_delay_report_search" model="ir.ui.view">
+        <field name="name">hr.attendance.delay.report.search</field>
+        <field name="model">hr.attendance.delay.report</field>
+        <field name="arch" type="xml">
+            <search string="Search Delays">
+                <field name="employee_id"/>
+                <filter string="This Month" name="this_month"
+                    domain="[('check_in_date', '&gt;=', context_today().strftime('%Y-%m-01')), ('check_in_date', '&lt;', (context_today() + relativedelta(months=1)).strftime('%Y-%m-01'))]" help="Delays recorded this month"/>
+                <filter string="Last Month" name="last_month"
+                    domain="[('check_in_date', '&gt;=', (context_today() - relativedelta(months=1)).strftime('%Y-%m-01')), ('check_in_date', '&lt;', context_today().strftime('%Y-%m-01'))]" help="Delays recorded last month"/>
+                <group expand="0" string="Group By">
+                    <filter string="Employee" name="group_by_employee" context="{'group_by': 'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action Window to Display the Report -->
+    <record id="action_hr_attendance_delay_report" model="ir.actions.act_window">
+        <field name="name">Delay Attendance Report</field>
+        <field name="res_model">hr.attendance.delay.report</field>
+        <field name="view_mode">tree</field>
+        <field name="search_view_id" ref="view_hr_attendance_delay_report_search"/>
+        <field name="context">{'search_default_this_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No attendance delays found for the selected period.
+            </p><p>
+                This report shows all instances where an employee's check-in time
+                is later than their scheduled start time based on their working hours.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Item in the Payroll App -->
+    <menuitem
+        id="menu_hr_attendance_delay_report"
+        name="Delay Attendance Report"
+        parent="hr_payroll.menu_hr_payroll_report"
+        action="action_hr_attendance_delay_report"
+        sequence="100"/>
+</odoo>
